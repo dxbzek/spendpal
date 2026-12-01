@@ -150,12 +150,13 @@ const Dashboard = () => {
   }, [filtered]);
 
   const savings = savingsSummary(income, expenses);
-  // Hero bars: spending per day (1M) or per month (YTD, 12M).
+  // Hero bars: spending per day (1M) or per month (YTD, 12M). 1M keeps a slot for
+  // every day of the month: with only the days so far, one bar filled the card on the 1st.
   const bars = useMemo(() => {
     const spend = filtered.filter(isCountableExpense);
     const keys: string[] = [];
     if (period === 'month') {
-      const n = Number(today.slice(8, 10));
+      const n = new Date(Number(monthKey.slice(0, 4)), Number(monthKey.slice(5, 7)), 0).getDate();
       for (let d = 1; d <= n; d++) keys.push(`${monthKey}-${String(d).padStart(2, '0')}`);
     } else {
       const y = Number(today.slice(0, 4)), mo = Number(today.slice(5, 7));
@@ -380,15 +381,18 @@ const Dashboard = () => {
             {/* Spending bars; the biggest one carries its amount */}
             {!hidden && bars.peak && bars.peak.total > 0 && (
               <div className="relative h-28 mt-4 flex items-end gap-[3px]" aria-label="Spending over the period">
-                {bars.rows.map(r => {
+                {bars.rows.map((r, i) => {
                   const isPeak = r.key === bars.peak.key;
+                  // Near an edge the amount lines up with that edge, so it is not cut off.
+                  const at = (i + 0.5) / bars.rows.length;
+                  const labelSide = at < 0.2 ? 'left-0' : at > 0.8 ? 'right-0' : 'left-1/2 -translate-x-1/2';
                   const label = format(parseISO(r.key.length === 7 ? `${r.key}-01` : r.key), r.key.length === 7 ? 'MMM' : 'd MMM');
                   return (
                     <div key={r.key} className="relative flex-1 h-full flex items-end">
                       <div className={`w-full rounded-full ${isPeak ? 'bg-[hsl(258_30%_8%)]' : 'bg-[hsl(258_30%_8%/0.22)]'}`}
                         style={{ height: `${Math.max(4, (r.total / bars.max) * 72)}%` }} />
                       {isPeak && (
-                        <span className="absolute bottom-[calc(72%+8px)] left-1/2 -translate-x-1/2 whitespace-nowrap bg-white text-[hsl(258_30%_8%)] text-[11px] font-semibold rounded-full px-2 py-0.5 shadow">
+                        <span className={`absolute bottom-[calc(72%+8px)] ${labelSide} whitespace-nowrap bg-white text-[hsl(258_30%_8%)] text-[11px] font-semibold rounded-full px-2 py-0.5 shadow`}>
                           {fmtCompact(r.total)} · {label}
                         </span>
                       )}
