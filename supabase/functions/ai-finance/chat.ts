@@ -67,7 +67,7 @@ export type SnapshotPlanRow = {
   current_installment: number; total_installments: number; remaining_principal?: number | string | null;
 };
 
-/** The latest row of each instalment plan that still has payments left. */
+/** The latest row of each instalment plan that still has payments left. A principal of 0 means paid off early. */
 export function openPlans(rows: SnapshotPlanRow[]): SnapshotPlanRow[] {
   const latest = new Map<string, SnapshotPlanRow>();
   for (const r of rows) {
@@ -75,7 +75,8 @@ export function openPlans(rows: SnapshotPlanRow[]): SnapshotPlanRow[] {
     const seen = latest.get(key);
     if (!seen || r.date > seen.date || (r.date === seen.date && r.current_installment > seen.current_installment)) latest.set(key, r);
   }
-  return [...latest.values()].filter((r) => r.current_installment < r.total_installments);
+  return [...latest.values()].filter((r) => r.current_installment < r.total_installments &&
+    (r.remaining_principal == null || Number(r.remaining_principal) > 0));
 }
 
 /**

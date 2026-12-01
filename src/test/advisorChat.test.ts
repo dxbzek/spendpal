@@ -28,7 +28,7 @@ describe('advisor card bill', () => {
   const card = { id: 'c', name: 'Card', type: 'credit', balance: 10000, statement_date: 16, statement_total_due: 0, statement_due_on: '2026-12-11' };
   const row = (merchant: string, amount: number, paid: number, total: number, left: number | null, date = '2026-06-01') =>
     ({ account_id: 'c', merchant, amount, current_installment: paid, total_installments: total, remaining_principal: left, date });
-  const plans = [row('A', 100, 1, 12, 1000), row('B', 150, 4, 47, 3000), row('C', 200, 6, 48, 4000), row('Done', 30, 48, 48, 0)];
+  const plans = [row('A', 100, 1, 12, 1000), row('B', 150, 4, 47, 3000), row('C', 200, 6, 48, 4000), row('Done', 30, 48, 48, 0), row('Settled early', 30, 1, 48, 0)];
 
   it('takes the unbilled principal out and adds one payment of each open plan', () => {
     expect(cardEstimates([card], plans, '2026-12-01')[0]).toContain('next statement bill about 2450 ');
